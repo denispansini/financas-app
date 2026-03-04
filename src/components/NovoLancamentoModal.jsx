@@ -1,9 +1,14 @@
-import { useMemo, useState } from "react"
+import { useState } from "react"
 import Modal from "./Modal"
 import { useFinance } from "../context/FinanceContext"
 
 export default function NovoLancamentoModal({ open, onClose }) {
-  const { addTransacao, addRecorrencia, categorias } = useFinance()
+  const {
+    addTransacao,
+    addRecorrencia,
+    categorias,
+    contas
+  } = useFinance()
 
   const [tipo, setTipo] = useState("D")
 
@@ -16,9 +21,6 @@ export default function NovoLancamentoModal({ open, onClose }) {
   const [fixa, setFixa] = useState(false)
   const [repetir, setRepetir] = useState(false)
   const [quantidadeMeses, setQuantidadeMeses] = useState("")
-
-  // contas ainda mock até implementarmos contas dinâmicas
-  const contasMock = useMemo(() => ["Nubank", "Itaú", "Dinheiro"], [])
 
   function resetForm() {
     setTipo("D")
@@ -58,6 +60,7 @@ export default function NovoLancamentoModal({ open, onClose }) {
           if (!data) return
 
           if (tipo === "D" && (fixa || repetir)) {
+
             let qtd = null
 
             if (repetir) {
@@ -73,7 +76,7 @@ export default function NovoLancamentoModal({ open, onClose }) {
               conta,
               dataBase: data,
               fixa: !!fixa,
-              quantidadeMeses: qtd,
+              quantidadeMeses: qtd
             })
 
             onClose()
@@ -87,7 +90,7 @@ export default function NovoLancamentoModal({ open, onClose }) {
             categoria,
             conta,
             valor: valorNum,
-            data,
+            data
           })
 
           onClose()
@@ -128,7 +131,8 @@ export default function NovoLancamentoModal({ open, onClose }) {
           </div>
         </div>
 
-        {/* Campos principais */}
+
+        {/* Campos */}
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
 
@@ -141,6 +145,7 @@ export default function NovoLancamentoModal({ open, onClose }) {
             />
           </Field>
 
+
           <Field label="Valor (R$)">
             <input
               className="input"
@@ -150,6 +155,7 @@ export default function NovoLancamentoModal({ open, onClose }) {
             />
           </Field>
 
+
           <Field label={tipo === "D" && (fixa || repetir) ? "Data (base do vencimento)" : "Data"}>
             <input
               className="input"
@@ -158,6 +164,7 @@ export default function NovoLancamentoModal({ open, onClose }) {
               onChange={(e) => setData(e.target.value)}
             />
           </Field>
+
 
           <Field label="Categoria">
             <select
@@ -176,6 +183,7 @@ export default function NovoLancamentoModal({ open, onClose }) {
             </select>
           </Field>
 
+
           <Field label="Conta">
             <select
               className="input"
@@ -184,7 +192,7 @@ export default function NovoLancamentoModal({ open, onClose }) {
             >
               <option value="">Selecione</option>
 
-              {contasMock.map((c) => (
+              {contas.map((c) => (
                 <option key={c} value={c}>
                   {c}
                 </option>
@@ -194,6 +202,7 @@ export default function NovoLancamentoModal({ open, onClose }) {
           </Field>
 
         </div>
+
 
         {/* Extras somente despesa */}
 
@@ -215,6 +224,7 @@ export default function NovoLancamentoModal({ open, onClose }) {
                 </label>
               </div>
 
+
               <div className="flex items-center gap-2">
                 <input
                   id="repetir"
@@ -229,6 +239,7 @@ export default function NovoLancamentoModal({ open, onClose }) {
               </div>
 
             </div>
+
 
             {repetir && (
 
@@ -256,6 +267,7 @@ export default function NovoLancamentoModal({ open, onClose }) {
 
             )}
 
+
             {fixa && !repetir && (
               <p className="text-xs text-gray-400">
                 Despesa fixa repete todo mês até você cancelar.
@@ -264,6 +276,7 @@ export default function NovoLancamentoModal({ open, onClose }) {
 
           </div>
         )}
+
 
         {/* Botões */}
 
@@ -293,6 +306,7 @@ export default function NovoLancamentoModal({ open, onClose }) {
     </Modal>
   )
 }
+
 
 function Field({ label, children }) {
   return (

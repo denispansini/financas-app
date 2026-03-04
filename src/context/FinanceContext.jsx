@@ -36,9 +36,6 @@ export function FinanceProvider({ children }) {
   const [transacoes, setTransacoes] =
     useState(storage?.transacoes || [])
 
-  const [recorrencias, setRecorrencias] =
-    useState(storage?.recorrencias || [])
-
   const [categorias, setCategorias] =
     useState(
       storage?.categorias || [
@@ -50,41 +47,128 @@ export function FinanceProvider({ children }) {
       ]
     )
 
+  const [contas, setContas] =
+    useState(
+      storage?.contas || [
+        "Nubank",
+        "Itaú",
+        "Dinheiro"
+      ]
+    )
+
   function newId(prefix) {
     return `${prefix}_${Math.random().toString(16).slice(2)}`
   }
 
   function addTransacao(payload) {
+
     setTransacoes((prev) => [
       { id: newId("t"), ...payload },
       ...prev
     ])
+
+  }
+
+  function addRecorrencia(payload) {
+
+    const {
+      descricao,
+      valor,
+      categoria,
+      conta,
+      dataBase,
+      fixa,
+      quantidadeMeses
+    } = payload
+
+    const dataInicial = new Date(dataBase)
+
+    const meses = fixa ? 120 : quantidadeMeses
+
+    const novasTransacoes = []
+
+    for (let i = 0; i < meses; i++) {
+
+      const d = new Date(dataInicial)
+
+      d.setMonth(d.getMonth() + i)
+
+      const dataFormatada =
+        `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`
+
+      novasTransacoes.push({
+        id: newId("t"),
+        tipo: "D",
+        descricao,
+        categoria,
+        conta,
+        valor,
+        data: dataFormatada
+      })
+
+    }
+
+    setTransacoes((prev) => [
+      ...novasTransacoes,
+      ...prev
+    ])
+
   }
 
   function addCategoria(nome) {
+
     setCategorias((prev) => [...prev, nome])
+
   }
 
   function removeCategoria(nome) {
+
     setCategorias((prev) =>
       prev.filter((c) => c !== nome)
     )
+
   }
 
   function updateCategoria(oldNome, newNome) {
+
     setCategorias((prev) =>
       prev.map((c) =>
         c === oldNome ? newNome : c
       )
     )
+
+  }
+
+  function addConta(nome) {
+
+    setContas((prev) => [...prev, nome])
+
+  }
+
+  function removeConta(nome) {
+
+    setContas((prev) =>
+      prev.filter((c) => c !== nome)
+    )
+
+  }
+
+  function updateConta(oldNome, newNome) {
+
+    setContas((prev) =>
+      prev.map((c) =>
+        c === oldNome ? newNome : c
+      )
+    )
+
   }
 
   useEffect(() => {
 
     const data = {
       transacoes,
-      recorrencias,
-      categorias
+      categorias,
+      contas
     }
 
     localStorage.setItem(
@@ -92,7 +176,7 @@ export function FinanceProvider({ children }) {
       JSON.stringify(data)
     )
 
-  }, [transacoes, recorrencias, categorias])
+  }, [transacoes, categorias, contas])
 
   const value = useMemo(
     () => ({
@@ -100,18 +184,22 @@ export function FinanceProvider({ children }) {
       setMesSelecionado,
       transacoes,
       addTransacao,
-      recorrencias,
+      addRecorrencia,
       categorias,
+      contas,
       addCategoria,
       removeCategoria,
       updateCategoria,
+      addConta,
+      removeConta,
+      updateConta,
       toMonthKey
     }),
     [
       mesSelecionado,
       transacoes,
-      recorrencias,
-      categorias
+      categorias,
+      contas
     ]
   )
 
@@ -123,6 +211,7 @@ export function FinanceProvider({ children }) {
 }
 
 export function useFinance() {
+
   const ctx = useContext(FinanceContext)
 
   if (!ctx) {
