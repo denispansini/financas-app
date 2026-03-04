@@ -3,26 +3,21 @@ import Modal from "./Modal"
 import { useFinance } from "../context/FinanceContext"
 
 export default function NovoLancamentoModal({ open, onClose }) {
-  const { addTransacao, addRecorrencia } = useFinance()
+  const { addTransacao, addRecorrencia, categorias } = useFinance()
 
-  const [tipo, setTipo] = useState("D") // D = Despesa | R = Receita
+  const [tipo, setTipo] = useState("D")
 
-  // campos principais
   const [descricao, setDescricao] = useState("")
   const [valor, setValor] = useState("")
-  const [data, setData] = useState("") // YYYY-MM-DD
+  const [data, setData] = useState("")
   const [categoria, setCategoria] = useState("")
   const [conta, setConta] = useState("")
 
-  // extras (somente despesa)
-  const [fixa, setFixa] = useState(false)          // indeterminada
-  const [repetir, setRepetir] = useState(false)    // por quantidade
-  const [quantidadeMeses, setQuantidadeMeses] = useState("") // N
+  const [fixa, setFixa] = useState(false)
+  const [repetir, setRepetir] = useState(false)
+  const [quantidadeMeses, setQuantidadeMeses] = useState("")
 
-  const categoriasMock = useMemo(
-    () => ["Alimentação", "Moradia", "Transporte", "Serviços", "Lazer", "Renda"],
-    []
-  )
+  // contas ainda mock até implementarmos contas dinâmicas
   const contasMock = useMemo(() => ["Nubank", "Itaú", "Dinheiro"], [])
 
   function resetForm() {
@@ -58,10 +53,10 @@ export default function NovoLancamentoModal({ open, onClose }) {
           e.preventDefault()
 
           const valorNum = parseValor(valor)
-          if (!descricao || !categoria || !conta || !Number.isFinite(valorNum)) return
-          if (!data) return // agora SEMPRE precisamos de data (base do dia do mês)
 
-          // ✅ Se for despesa e marcada fixa ou repetir -> vira recorrência
+          if (!descricao || !categoria || !conta || !Number.isFinite(valorNum)) return
+          if (!data) return
+
           if (tipo === "D" && (fixa || repetir)) {
             let qtd = null
 
@@ -76,9 +71,9 @@ export default function NovoLancamentoModal({ open, onClose }) {
               valor: valorNum,
               categoria,
               conta,
-              dataBase: data,          // define o dia do mês
-              fixa: !!fixa,             // fixa = indeterminada
-              quantidadeMeses: qtd,     // repetir = N meses | fixa = null
+              dataBase: data,
+              fixa: !!fixa,
+              quantidadeMeses: qtd,
             })
 
             onClose()
@@ -86,7 +81,6 @@ export default function NovoLancamentoModal({ open, onClose }) {
             return
           }
 
-          // ✅ caso normal (receita ou despesa comum)
           addTransacao({
             tipo,
             descricao,
@@ -100,10 +94,13 @@ export default function NovoLancamentoModal({ open, onClose }) {
           resetForm()
         }}
       >
+
         {/* Tipo */}
         <div>
           <label className="text-xs text-gray-500">Tipo</label>
+
           <div className="mt-2 flex gap-2">
+
             <button
               type="button"
               onClick={() => setTipo("D")}
@@ -127,11 +124,14 @@ export default function NovoLancamentoModal({ open, onClose }) {
             >
               Receita
             </button>
+
           </div>
         </div>
 
         {/* Campos principais */}
+
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+
           <Field label="Descrição">
             <input
               className="input"
@@ -150,7 +150,6 @@ export default function NovoLancamentoModal({ open, onClose }) {
             />
           </Field>
 
-          {/* Data é base para recorrência e também para lançamentos normais */}
           <Field label={tipo === "D" && (fixa || repetir) ? "Data (base do vencimento)" : "Data"}>
             <input
               className="input"
@@ -167,11 +166,13 @@ export default function NovoLancamentoModal({ open, onClose }) {
               onChange={(e) => setCategoria(e.target.value)}
             >
               <option value="">Selecione</option>
-              {categoriasMock.map((c) => (
+
+              {categorias.map((c) => (
                 <option key={c} value={c}>
                   {c}
                 </option>
               ))}
+
             </select>
           </Field>
 
@@ -182,20 +183,25 @@ export default function NovoLancamentoModal({ open, onClose }) {
               onChange={(e) => setConta(e.target.value)}
             >
               <option value="">Selecione</option>
+
               {contasMock.map((c) => (
                 <option key={c} value={c}>
                   {c}
                 </option>
               ))}
+
             </select>
           </Field>
+
         </div>
 
-        {/* Extras (somente Despesa) */}
+        {/* Extras somente despesa */}
+
         {tipo === "D" && (
           <div className="space-y-4 pt-2">
+
             <div className="flex gap-6">
-              {/* ✅ FIXA: sem campos */}
+
               <div className="flex items-center gap-2">
                 <input
                   id="fixa"
@@ -203,12 +209,12 @@ export default function NovoLancamentoModal({ open, onClose }) {
                   checked={fixa}
                   onChange={(e) => setFixa(e.target.checked)}
                 />
+
                 <label htmlFor="fixa" className="text-sm text-gray-700">
                   Despesa fixa
                 </label>
               </div>
 
-              {/* ✅ REPEAT substitui Parcelado */}
               <div className="flex items-center gap-2">
                 <input
                   id="repetir"
@@ -216,16 +222,20 @@ export default function NovoLancamentoModal({ open, onClose }) {
                   checked={repetir}
                   onChange={(e) => setRepetir(e.target.checked)}
                 />
+
                 <label htmlFor="repetir" className="text-sm text-gray-700">
                   Repetir
                 </label>
               </div>
+
             </div>
 
-            {/* ✅ quando marcar repetir: aparece quantidade de meses */}
             {repetir && (
+
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+
                 <Field label="Quantidade de meses">
+
                   <input
                     className="input"
                     type="number"
@@ -235,25 +245,30 @@ export default function NovoLancamentoModal({ open, onClose }) {
                     onChange={(e) => setQuantidadeMeses(e.target.value)}
                     placeholder="Ex: 12"
                   />
+
                 </Field>
 
                 <div className="text-xs text-gray-400 flex items-end">
                   A data acima define o dia do vencimento em cada mês.
                 </div>
+
               </div>
+
             )}
 
-            {/* dica sutil */}
             {fixa && !repetir && (
               <p className="text-xs text-gray-400">
                 Despesa fixa repete todo mês até você cancelar.
               </p>
             )}
+
           </div>
         )}
 
         {/* Botões */}
+
         <div className="pt-4 flex justify-end gap-2">
+
           <button
             type="button"
             onClick={() => {
@@ -271,7 +286,9 @@ export default function NovoLancamentoModal({ open, onClose }) {
           >
             Salvar
           </button>
+
         </div>
+
       </form>
     </Modal>
   )
